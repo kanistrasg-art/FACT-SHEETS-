@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adriatic Properties — Project Fact Sheets</title>
+<link rel="stylesheet" href="monterock.css" />
+<style>
+  :root { --pad-x: 80px; }
+  html, body { margin: 0; background: #05060a; }
+  deck-stage:not(:defined) { visibility: hidden; }
+  * { box-sizing: border-box; }
+
+  section { font-family: var(--font-sans); color: var(--fg1); background: var(--paper); }
+
+  /* ---- shared chrome (injected) ---- */
+  .topbar { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--gold); z-index: 5; }
+  .tick { position: absolute; left: 40px; top: 36px; width: 34px; height: 34px; pointer-events: none; z-index: 5; }
+  .tick i { position: absolute; background: var(--gold); }
+  .tick i:first-child { left: 0; top: 0; width: 34px; height: 3px; }
+  .tick i:last-child { left: 0; top: 0; width: 3px; height: 34px; }
+  .foot { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 30px; display: flex;
+    justify-content: space-between; align-items: center; border-top: 1px solid var(--line-soft);
+    padding-top: 13px; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); z-index: 5; }
+  .foot .pg { font-variant-numeric: tabular-nums; }
+
+  /* ---- frame ---- */
+  .frame { position: absolute; inset: 0; padding: 62px var(--pad-x) 70px; display: flex; flex-direction: column; }
+
+  /* ---- title block ---- */
+  .eyebrow { font-weight: 700; font-size: 15px; letter-spacing: .24em; text-transform: uppercase; color: var(--fg-gold); }
+  .eyebrow .sep { color: var(--line); margin: 0 10px; }
+  .stitle { font-family: var(--font-display); font-weight: 700; font-size: 38px; line-height: 1.04;
+    letter-spacing: .012em; text-transform: uppercase; color: var(--ink); margin: 11px 0 0; }
+  .setup { font-size: 17px; line-height: 1.5; color: var(--fg2); margin: 12px 0 0; max-width: 1180px; }
+  .gold-rule { width: 116px; height: 3px; background: var(--gold); margin: 16px 0 0; }
+
+  /* ---- generic layout ---- */
+  .cols { display: grid; gap: 26px; flex: 1; min-height: 0; }
+  .panel { background: var(--paper); border: 1px solid var(--line); padding: 20px 22px; display: flex; flex-direction: column; }
+  .panel.cream { background: var(--cream); border-color: var(--cream-2); }
+  .panel-h { font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-gold); margin: 0 0 14px; }
+
+  /* spec list (label / value rows) */
+  .spec { display: flex; flex-direction: column; gap: 0; }
+  .spec .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+    padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+  .spec .row:last-child { border-bottom: none; }
+  .spec .k { font-size: 14px; color: var(--fg2); }
+  .spec .v { font-size: 14.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+  .spec .v small { font-weight: 600; color: var(--slate); font-size: 12px; }
+
+  /* deal tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .tile { background: var(--paper); padding: 13px 15px; }
+  .tile .tk { font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--slate); }
+  .tile .tv { font-size: 19px; font-weight: 700; color: var(--ink); font-family: var(--font-display); margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .tile .tv small { font-size: 12.5px; color: var(--fg2); font-family: var(--font-sans); }
+
+  /* KPI ramp table */
+  table.ramp { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.ramp th, table.ramp td { text-align: right; padding: 8.5px 10px; font-size: 14px; }
+  table.ramp th:first-child, table.ramp td:first-child { text-align: left; }
+  table.ramp thead th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--slate);
+    border-bottom: 1.5px solid var(--ink); font-weight: 700; }
+  table.ramp thead th.hl { color: var(--fg-gold); }
+  table.ramp tbody td { border-bottom: 1px solid var(--line-soft); color: var(--fg1); }
+  table.ramp tbody td:first-child { color: var(--fg2); }
+  table.ramp tbody td.hl { font-weight: 700; }
+  table.ramp tr.grp td { background: var(--cream); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--fg-gold); font-weight: 700; padding: 6px 10px; border-bottom: none; }
+  table.ramp .delta { font-size: 12px; color: var(--positive); font-weight: 600; }
+
+  /* returns strip */
+  .returns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .ret { background: var(--paper); padding: 14px 16px; }
+  .ret .rk { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--slate); }
+  .ret .rv { font-family: var(--font-display); font-weight: 700; font-size: 30px; color: var(--ink); line-height: 1; margin-top: 9px;
+    font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .ret .rv.gold { color: var(--fg-gold); }
+  .ret .rv.neg { color: var(--negative); }
+  .ret .rv .x { font-family: var(--font-sans); font-size: .6em; font-weight: 700; color: var(--slate); margin-left: 1px; }
+  .ret.head { background: var(--ink); }
+  .ret.head .rk { color: var(--gold); }
+  .ret.head .rv { color: #fff; font-size: 22px; font-family: var(--font-sans); font-weight: 700; }
+
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg2); }
+  .legend i { width: 22px; height: 3px; display: inline-block; }
+  .note { font-size: 12.5px; line-height: 1.45; color: var(--taupe); }
+  .chart-cap { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--slate); }
+
+  /* cover */
+  .cover { background: var(--ink); }
+  .cover .frame { padding: 0; }
+  .mix-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; margin-top: 14px; }
+  .mix-legend span { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--fg2); }
+  .mix-legend i { width: 12px; height: 12px; display: inline-block; }
+  .mix-legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  @media print { html, body { background: #fff; } }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- ============ 1 · COVER ============ -->
+  <section class="cover" data-label="Cover">
+    <div class="frame">
+      <div style="position:absolute; top:64px; left:80px; font-family:var(--font-wordmark); font-weight:700; letter-spacing:.30em; text-transform:uppercase; font-size:26px; color:#fff;">Monterock</div>
+      <div style="position:absolute; top:70px; right:80px; font-size:13px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font-weight:700;">Strictly Private &amp; Confidential</div>
+
+      <div style="position:absolute; left:80px; right:80px; top:50%; transform:translateY(-52%);">
+        <div style="font-weight:700; font-size:17px; letter-spacing:.32em; text-transform:uppercase; color:var(--gold);">Adriatic Properties &nbsp;·&nbsp; Montenegro</div>
+        <h1 style="margin:20px 0 0; font-family:var(--font-display); font-weight:700; font-size:74px; line-height:1.03; letter-spacing:-.015em; color:#fff;">Project Fact Sheets</h1>
+        <div style="width:360px; height:3px; background:var(--gold); margin:28px 0 24px;"></div>
+        <div style="font-size:20px; color:var(--on-dark-2);">Aman Sveti Stefan <span style="color:var(--gold); padding:0 .3em;">·</span> Janu Queen Beach <span style="color:var(--gold); padding:0 .3em;">·</span> Janu Durmitor</div>
+        <div style="margin-top:16px; font-size:15px; color:var(--on-dark-3); letter-spacing:.03em;">Lender due diligence &nbsp;|&nbsp; €150m hybrid facility &nbsp;|&nbsp; Source model: Adriatic Properties v7.6</div>
+      </div>
+
+      <div style="position:absolute; left:80px; right:80px; bottom:46px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,.12); padding-top:16px;">
+        <span style="font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--on-dark-3);">Monterock International Limited</span>
+        <span style="font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--on-dark-3);">June 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 · PORTFOLIO OVERVIEW ============ -->
+  <section data-label="Portfolio">
+    <div class="frame">
+      <div class="eyebrow">Portfolio Overview</div>
+      <h2 class="stitle">Portfolio Composition &amp; Stabilised Metrics</h2>
+      <p class="setup">The portfolio comprises one iconic reopening and two ground-up Janu developments across Montenegro's coast and mountains — a combined 253 keys with a stabilised (2031) NOI of €17.7m and a portfolio NPV of €102.1m.</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1.15fr 1fr 1fr; margin-top:24px; flex:0 0 auto;">
+        <!-- project cards -->
+        <div class="panel" style="border-top:3px solid var(--gold);">
+          <div class="panel-h">01 · Aman Sveti Stefan</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Profile</span><span class="v">Iconic reopening</span></div>
+            <div class="row"><span class="k">Tenure</span><span class="v">Leasehold</span></div>
+            <div class="row"><span class="k">Keys</span><span class="v">59 <small>hotel keys</small></span></div>
+            <div class="row"><span class="k">Opening</span><span class="v">2026</span></div>
+            <div class="row"><span class="k">Total project cost</span><span class="v">€126.0m</span></div>
+            <div class="row"><span class="k">Stabilised revenue (2031)</span><span class="v">€27.1m</span></div>
+            <div class="row"><span class="k">Stabilised NOI</span><span class="v">€8.3m</span></div>
+            <div class="row"><span class="k">GOP margin</span><span class="v">47.8%</span></div>
+            <div class="row"><span class="k">Yield on cost</span><span class="v">7.3%</span></div>
+            <div class="row"><span class="k">Hold / exit</span><span class="v">10y · 2036</span></div>
+          </div>
+          <div class="note" style="margin-top:16px; border-top:1px solid var(--line-soft); padding-top:13px; color:var(--fg2); font-size:13px;">Iconic, irreplaceable island asset reopening on minimal incremental capital.</div>
+        </div>
+        <div class="panel" style="border-top:3px solid var(--steel);">
+          <div class="panel-h" style="color:var(--steel);">02 · Janu Queen Beach</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Profile</span><span class="v">Mixed-use development</span></div>
+            <div class="row"><span class="k">Tenure</span><span class="v">Leasehold</span></div>
+            <div class="row"><span class="k">Keys</span><span class="v">126 <small>63 hotel · 63 res.</small></span></div>
+            <div class="row"><span class="k">Opening</span><span class="v">2029</span></div>
+            <div class="row"><span class="k">Total project cost</span><span class="v">€201.9m</span></div>
+            <div class="row"><span class="k">Stabilised revenue (2031)</span><span class="v">€46.5m</span></div>
+            <div class="row"><span class="k">Stabilised NOI</span><span class="v">€6.8m</span></div>
+            <div class="row"><span class="k">GOP margin</span><span class="v">37.9%</span></div>
+            <div class="row"><span class="k">Yield on cost</span><span class="v">8.7%</span></div>
+            <div class="row"><span class="k">Hold / exit</span><span class="v">7y · 2036</span></div>
+          </div>
+          <div class="note" style="margin-top:16px; border-top:1px solid var(--line-soft); padding-top:13px; color:var(--fg2); font-size:13px;">Residence sales fund c.62% of cost — dual hotel &amp; rental-pool income.</div>
+        </div>
+        <div class="panel" style="border-top:3px solid var(--taupe);">
+          <div class="panel-h" style="color:var(--taupe);">03 · Janu Durmitor</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Profile</span><span class="v">Freehold development</span></div>
+            <div class="row"><span class="k">Tenure</span><span class="v" style="color:var(--positive);">Freehold</span></div>
+            <div class="row"><span class="k">Keys</span><span class="v">68 <small>55 hotel · 13 villa</small></span></div>
+            <div class="row"><span class="k">Opening</span><span class="v">2029</span></div>
+            <div class="row"><span class="k">Total project cost</span><span class="v">€52.5m</span></div>
+            <div class="row"><span class="k">Stabilised revenue (2031)</span><span class="v">€10.5m</span></div>
+            <div class="row"><span class="k">Stabilised NOI</span><span class="v">€2.7m</span></div>
+            <div class="row"><span class="k">GOP margin</span><span class="v">39.3%</span></div>
+            <div class="row"><span class="k">Yield on cost</span><span class="v" style="color:var(--positive);">10.5%</span></div>
+            <div class="row"><span class="k">Hold / exit</span><span class="v">7y · 2036</span></div>
+          </div>
+          <div class="note" style="margin-top:16px; border-top:1px solid var(--line-soft); padding-top:13px; color:var(--fg2); font-size:13px;">Freehold, lowest capital at risk — highest yield on cost (10.5%).</div>
+        </div>
+      </div>
+
+      <!-- portfolio totals strip -->
+      <div class="returns" style="grid-template-columns:repeat(6,1fr); margin-top:auto;">
+        <div class="ret head"><div class="rk">Portfolio</div><div class="rv">Stabilised 2031</div></div>
+        <div class="ret"><div class="rk">Total keys</div><div class="rv">253</div></div>
+        <div class="ret"><div class="rk">Total project cost</div><div class="rv">€380.4m</div></div>
+        <div class="ret"><div class="rk">Revenue</div><div class="rv">€84.1m</div></div>
+        <div class="ret"><div class="rk">NOI</div><div class="rv gold">€17.7m</div></div>
+        <div class="ret"><div class="rk">Portfolio NPV</div><div class="rv gold">€102.1m</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · SS ASSET & INVESTMENT ============ -->
+  <section data-label="Sveti Stefan — Asset">
+    <div class="frame">
+      <div class="eyebrow">Project 01 <span class="sep">|</span> Aman Sveti Stefan <span class="sep">|</span> Asset &amp; Investment</div>
+      <h2 class="stitle">Aman Sveti Stefan — Asset Profile &amp; Project Cost</h2>
+      <p class="setup">A fortified-island resort on Montenegro's Adriatic coast — 40 minutes from Tivat — reopening in 2026 under the Aman flag with minimal incremental capital against a €109.9m existing asset basis.</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1fr 1fr 1fr; margin-top:22px; flex:0 0 auto;">
+        <!-- product mix · size & sqm from BP, all else from model -->
+        <div class="panel cream">
+          <div class="panel-h">Product Mix</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Hotel keys</span><span class="v">59</span></div>
+            <div class="row"><span class="k">Room size range</span><span class="v">45–120 <small>sqm</small></span></div>
+            <div class="row"><span class="k">Total hotel net area</span><span class="v">≈ 8,000 <small>sqm</small></span></div>
+            <div class="row"><span class="k">Operating season</span><span class="v">213 <small>days</small></span></div>
+            <div class="row"><span class="k">Tenure</span><span class="v">Leasehold</span></div>
+            <div class="row"><span class="k">Lease expiry</span><span class="v">2054</span></div>
+          </div>
+          <div class="note" style="margin-top:12px;">Island resort incl. Villa Miločer. Arva · Piazza · Cliff Pool Bar dining. UNESCO Bay of Kotor &amp; Budva nearby.</div>
+        </div>
+
+        <!-- deal snapshot + investment basis -->
+        <div class="panel">
+          <div class="panel-h">Deal Snapshot</div>
+          <div class="tiles" style="grid-template-columns:1fr 1fr;">
+            <div class="tile"><div class="tk">Profile</div><div class="tv"><small>Reopening</small></div></div>
+            <div class="tile"><div class="tk">Tenure</div><div class="tv"><small>Leasehold ’54</small></div></div>
+            <div class="tile"><div class="tk">Reopening</div><div class="tv">2026</div></div>
+            <div class="tile"><div class="tk">Exit / Hold</div><div class="tv">2036 <small>10y</small></div></div>
+          </div>
+          <div class="panel-h" style="margin:18px 0 12px;">Project Cost (€m) · SS Construction</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Incurred to date (Year 0)</span><span class="v">121.5</span></div>
+            <div class="row"><span class="k">Reopening capex (2026)</span><span class="v">4.5</span></div>
+            <div class="row"><span class="k" style="font-weight:700;color:var(--ink);">Total project cost</span><span class="v" style="color:var(--fg-gold);">126.0</span></div>
+          </div>
+          <div class="note" style="margin-top:12px;">All-equity · no senior debt.</div>
+        </div>
+
+        <!-- capital at risk -->
+        <div class="panel">
+          <div class="panel-h">Capital at Risk</div>
+          <div style="display:flex; align-items:center; gap:18px;">
+            <div id="ss-donut"></div>
+            <div style="flex:1;">
+              <div class="note" style="color:var(--fg2); font-size:13.5px; line-height:1.5;">New reopening capital of <b style="color:var(--ink);">€4.5m</b> is just <b style="color:var(--ink);">4%</b> of total investment — the asset is already built. The <b style="color:var(--ink);">€109.9m</b> existing basis is the value at risk.</div>
+            </div>
+          </div>
+          <div class="panel-h" style="margin:18px 0 10px;">Reopening KPIs (model)</div>
+          <div class="spec">
+            <div class="row"><span class="k">Reopening year</span><span class="v">2026</span></div>
+            <div class="row"><span class="k">Stabilised occupancy</span><span class="v">65%</span></div>
+            <div class="row"><span class="k">Stabilised ADR</span><span class="v">€2,162</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- project cost phasing band -->
+      <div class="panel" style="margin-top:18px; flex:0 0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <div class="panel-h" style="margin:0;">Project Cost Phasing — Total Project Cost by Year (€m) · per SS Construction</div>
+          <div style="font-size:14px; color:var(--fg2);">Total project cost <b style="color:var(--ink); font-variant-numeric:tabular-nums;">€126.0m</b></div>
+        </div>
+        <div style="display:flex; gap:32px; align-items:center; margin-top:6px; flex:1;">
+          <div id="ss-phase" style="flex:0 0 460px; height:200px;"></div>
+          <div style="flex:1;">
+            <div class="legend" style="margin:0 0 12px;">
+              <span><i style="background:#8B7D6B; width:13px; height:13px;"></i>Incurred to date (Year 0)</span>
+              <span><i style="background:#2D5C8A; width:13px; height:13px;"></i>Forward reopening spend</span>
+            </div>
+            <div class="note" style="font-size:13.5px; line-height:1.55;"><b style="color:var(--ink);">€121,460,696</b> incurred to Year 0 (gross historical construction cost); <b style="color:var(--ink);">€4,494,549</b> reopening capex deployed in 2026 — hard costs €2.5m · pre-opening €1.1m · working capital €0.3m · contingency €0.1m · existing liabilities €0.5m.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · SS OPERATIONS & RETURNS ============ -->
+  <section data-label="Sveti Stefan — Operations">
+    <div class="frame">
+      <div class="eyebrow">Project 01 <span class="sep">|</span> Aman Sveti Stefan <span class="sep">|</span> Operations &amp; Returns</div>
+      <h2 class="stitle">Aman Sveti Stefan — Operating Forecast &amp; Returns</h2>
+      <p class="setup">Revenue scales from €6.6m at 2026 soft-reopening to €27.1m at stabilisation (2031), with a sector-leading 47.8% GOP margin reflecting Aman's rate premium across a 213-day season.</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1.25fr 1fr; margin-top:20px;">
+        <!-- chart -->
+        <div class="panel" style="padding-top:18px;">
+          <div class="panel-h">Revenue · GOP · NOI Trajectory (€m)</div>
+          <div id="ss-line" style="flex:1; min-height:0;"></div>
+          <div class="legend">
+            <span><i style="background:#0A1628;"></i>Total revenue</span>
+            <span><i style="background:#C9A84C;"></i>GOP</span>
+            <span><i style="background:#2D5C8A;"></i>NOI</span>
+          </div>
+        </div>
+        <!-- KPI ramp -->
+        <div class="panel cream">
+          <div class="panel-h">Operating KPIs</div>
+          <table class="ramp">
+            <thead><tr><th>Metric</th><th>Open ’26</th><th class="hl">Stab. ’31</th><th>Exit ’36</th></tr></thead>
+            <tbody>
+              <tr><td>ADR (€)</td><td>1,772</td><td class="hl">2,162</td><td>2,506</td></tr>
+              <tr><td>Occupancy</td><td>54%</td><td class="hl">65%</td><td>65%</td></tr>
+              <tr><td>RevPAR (€)</td><td>957</td><td class="hl">1,405</td><td>1,629</td></tr>
+              <tr class="grp"><td colspan="4">P&amp;L (€m)</td></tr>
+              <tr><td>Total revenue</td><td>6.6</td><td class="hl">27.1</td><td>31.4</td></tr>
+              <tr><td>GOP</td><td>1.5</td><td class="hl">13.0</td><td>15.0</td></tr>
+              <tr><td>GOP margin</td><td>23.2%</td><td class="hl">47.8%</td><td>47.8%</td></tr>
+              <tr><td>NOI</td><td>(0.2)</td><td class="hl">8.3</td><td>9.6</td></tr>
+              <tr><td>NOI margin</td><td>—</td><td class="hl">30.6%</td><td>30.6%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- returns -->
+      <div class="returns" style="margin-top:20px;">
+        <div class="ret head"><div class="rk">Returns</div><div class="rv">Exit 2036</div></div>
+        <div class="ret"><div class="rk">Go-forward IRR</div><div class="rv gold">138.6%</div></div>
+        <div class="ret"><div class="rk">Total return IRR</div><div class="rv">5.0%</div></div>
+        <div class="ret"><div class="rk">Equity multiple</div><div class="rv">1.54<span class="x">x</span></div></div>
+        <div class="ret"><div class="rk">Yield on cost</div><div class="rv">7.3%</div></div>
+        <div class="ret"><div class="rk">NPV @ WACC</div><div class="rv neg">(€24.5m)</div></div>
+      </div>
+      <div class="note" style="margin-top:10px;">Total-return IRR and negative NPV reflect the €109.9m existing-asset carrying value; the relevant lens is the <b style="color:var(--fg-gold);">go-forward</b> economics on €4.5m incremental reopening capital. Exit cap rate 9.5% (incl. lease-tenure premium).</div>
+    </div>
+  </section>
+
+  <!-- ============ 5 · QB ASSET & INVESTMENT ============ -->
+  <section data-label="Queen Beach — Asset">
+    <div class="frame">
+      <div class="eyebrow">Project 02 <span class="sep">|</span> Janu Queen Beach <span class="sep">|</span> Asset &amp; Investment</div>
+      <h2 class="stitle">Janu Queen Beach — Asset Profile &amp; Project Cost</h2>
+      <p class="setup">A greenfield Janu resort with private King's Beach access — 63 hotel keys, 63 residence keys and 63 branded residences for sale. Residence sales offset c.62% of total project cost, with proceeds funding construction as built.</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1fr 1fr 1fr; margin-top:20px; flex:0 0 auto;">
+        <!-- product mix · size & sqm from BP, all else from model -->
+        <div class="panel cream">
+          <div class="panel-h">Product Mix</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Hotel keys</span><span class="v">63</span></div>
+            <div class="row"><span class="k">Residence keys (rental)</span><span class="v">63</span></div>
+            <div class="row"><span class="k">Residences for sale</span><span class="v">63</span></div>
+            <div class="row"><span class="k">Unit size range</span><span class="v">30–300 <small>sqm</small></span></div>
+            <div class="row"><span class="k">Total saleable area</span><span class="v">≈ 15,600 <small>sqm</small></span></div>
+            <div class="row"><span class="k">Selling price</span><span class="v">€21.1k <small>/sqm</small></span></div>
+            <div class="row"><span class="k">Sales cost</span><span class="v">14%</span></div>
+          </div>
+          <div class="note" style="margin-top:12px;">Architecture by Elastic Architects &amp; interiors by Yabu Pushelberg.</div>
+        </div>
+
+        <!-- investment / project cost -->
+        <div class="panel">
+          <div class="panel-h">Investment (€m)</div>
+          <div class="tiles" style="grid-template-columns:1fr 1fr;">
+            <div class="tile"><div class="tk">Profile</div><div class="tv"><small>Development</small></div></div>
+            <div class="tile"><div class="tk">Tenure</div><div class="tv"><small>Leasehold ’54</small></div></div>
+            <div class="tile"><div class="tk">Opening</div><div class="tv">2029</div></div>
+            <div class="tile"><div class="tk">Exit / Hold</div><div class="tv">2036 <small>7y</small></div></div>
+          </div>
+          <div class="panel-h" style="margin:18px 0 12px;">Total Project Cost — QB Construction (€m)</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Incurred to date (Y0)</span><span class="v">11.5</span></div>
+            <div class="row"><span class="k">Hard costs &amp; FF&amp;E</span><span class="v">148.3</span></div>
+            <div class="row"><span class="k">Soft, contingency &amp; pre-opening</span><span class="v">31.4</span></div>
+            <div class="row"><span class="k">Existing liabilities</span><span class="v">10.6</span></div>
+            <div class="row"><span class="k" style="font-weight:700;color:var(--ink);">Total project cost</span><span class="v">201.9</span></div>
+          </div>
+        </div>
+
+        <!-- residential sales chart -->
+        <div class="panel">
+          <div class="panel-h">Branded Residence Sales (€m gross)</div>
+          <div id="qb-sales" style="height:170px;"></div>
+          <div style="display:flex; align-items:center; gap:16px; margin-top:8px;">
+            <div id="qb-donut"></div>
+            <div class="note" style="flex:1; color:var(--fg2); font-size:13px; line-height:1.5;">€329m gross proceeds over 2026–29 fund development as built — <b style="color:var(--ink);">62%</b> of total project cost offset. ≈15,600 sqm sold; sales costs 14%.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- project cost phasing band -->
+      <div class="panel" style="margin-top:18px; flex:0 0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <div class="panel-h" style="margin:0;">Project Cost Phasing — Total Project Cost by Year (€m) · per QB Construction</div>
+          <div style="font-size:14px; color:var(--fg2);">Total project cost <b style="color:var(--ink); font-variant-numeric:tabular-nums;">€201.9m</b></div>
+        </div>
+        <div style="display:flex; gap:32px; align-items:center; margin-top:6px; flex:1;">
+          <div id="qb-phase" style="flex:1; height:165px;"></div>
+          <div style="flex:0 0 290px;">
+            <div class="legend" style="margin:0 0 12px;">
+              <span><i style="background:#8B7D6B; width:13px; height:13px;"></i>Incurred to date</span>
+              <span><i style="background:#2D5C8A; width:13px; height:13px;"></i>Forward development spend</span>
+            </div>
+            <div class="note" style="font-size:13.5px; line-height:1.55;">Build-out concentrated in <b style="color:var(--ink);">2027–28</b> (€76.0m + €77.6m) ahead of the 2029 opening. €329m of residence proceeds fund construction as built.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 · QB OPERATIONS & RETURNS ============ -->
+  <section data-label="Queen Beach — Operations">
+    <div class="frame">
+      <div class="eyebrow">Project 02 <span class="sep">|</span> Janu Queen Beach <span class="sep">|</span> Operations &amp; Returns</div>
+      <h2 class="stitle">Janu Queen Beach — Operating Forecast &amp; Returns</h2>
+      <p class="setup">Opening in 2029, blended revenue reaches €46.5m at stabilisation (2031). The residence rental pool layers recurring income onto the hotel, supporting a 77.3% total-return IRR once sales proceeds are captured.</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1.25fr 1fr; margin-top:20px;">
+        <div class="panel" style="padding-top:18px;">
+          <div class="panel-h">Revenue · GOP · NOI Trajectory (€m)</div>
+          <div id="qb-line" style="flex:1; min-height:0;"></div>
+          <div class="legend">
+            <span><i style="background:#0A1628;"></i>Total revenue</span>
+            <span><i style="background:#C9A84C;"></i>GOP</span>
+            <span><i style="background:#2D5C8A;"></i>NOI</span>
+          </div>
+        </div>
+        <div class="panel cream">
+          <div class="panel-h">Operating KPIs</div>
+          <table class="ramp">
+            <thead><tr><th>Metric</th><th>Open ’29</th><th class="hl">Stab. ’31</th><th>Exit ’36</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="4">Hotel (63 keys)</td></tr>
+              <tr><td>ADR (€)</td><td>1,058</td><td class="hl">1,155</td><td>1,276</td></tr>
+              <tr><td>Occupancy</td><td>45%</td><td class="hl">56%</td><td>58%</td></tr>
+              <tr><td>RevPAR (€)</td><td>477</td><td class="hl">647</td><td>740</td></tr>
+              <tr class="grp"><td colspan="4">Residences (63 keys)</td></tr>
+              <tr><td>ADR (€)</td><td>1,444</td><td class="hl">1,545</td><td>1,688</td></tr>
+              <tr><td>RevPAR (€)</td><td>365</td><td class="hl">464</td><td>523</td></tr>
+              <tr class="grp"><td colspan="4">P&amp;L (€m)</td></tr>
+              <tr><td>Revenue</td><td>35.3</td><td class="hl">46.5</td><td>52.9</td></tr>
+              <tr><td>GOP <span style="color:var(--slate);font-size:11px;">(37.9%)</span></td><td>13.4</td><td class="hl">17.6</td><td>20.0</td></tr>
+              <tr><td>NOI</td><td>5.1</td><td class="hl">6.8</td><td>7.7</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="returns" style="margin-top:20px;">
+        <div class="ret head"><div class="rk">Returns</div><div class="rv">Exit 2036</div></div>
+        <div class="ret"><div class="rk">Go-forward IRR</div><div class="rv gold">223.8%</div></div>
+        <div class="ret"><div class="rk">Total return IRR</div><div class="rv gold">77.3%</div></div>
+        <div class="ret"><div class="rk">Equity multiple</div><div class="rv">10.5<span class="x">x</span></div></div>
+        <div class="ret"><div class="rk">Yield on cost</div><div class="rv">8.7%</div></div>
+        <div class="ret"><div class="rk">NPV @ WACC</div><div class="rv gold">€117.2m</div></div>
+      </div>
+      <div class="note" style="margin-top:10px;">Returns are highly geared to the residential sales programme (€329m gross, front-loaded 2026–28) — <b style="color:var(--fg-gold);">key DD item:</b> validate sales pace &amp; pricing vs. the v8 business plan (€273m). Exit cap rate 9.5%.</div>
+    </div>
+  </section>
+
+  <!-- ============ 7 · DUR ASSET & INVESTMENT ============ -->
+  <section data-label="Durmitor — Asset">
+    <div class="frame">
+      <div class="eyebrow">Project 03 <span class="sep">|</span> Janu Durmitor <span class="sep">|</span> Asset &amp; Investment</div>
+      <h2 class="stitle">Janu Durmitor — Asset Profile &amp; Project Cost</h2>
+      <p class="setup">A ground-up Janu resort in Durmitor National Park (Žabljak, 1,450m) — 55 hotel keys and 13 branded villas on freehold land, eliminating leasehold risk and delivering the portfolio's highest yield on cost (10.5%).</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1fr 1fr 1fr; margin-top:20px; flex:0 0 auto;">
+        <div class="panel cream">
+          <div class="panel-h">Product Mix</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Hotel keys</span><span class="v">55</span></div>
+            <div class="row"><span class="k">Villas (for sale)</span><span class="v">13</span></div>
+            <div class="row"><span class="k">Unit size range</span><span class="v">33–670 <small>sqm</small></span></div>
+            <div class="row"><span class="k">Total net area</span><span class="v">≈ 7,000 <small>sqm</small></span></div>
+            <div class="row"><span class="k">Villa saleable area</span><span class="v">≈ 2,350 <small>sqm</small></span></div>
+            <div class="row"><span class="k">Selling price</span><span class="v">€15.0k <small>/sqm</small></span></div>
+            <div class="row"><span class="k">Sales cost</span><span class="v">14%</span></div>
+          </div>
+          <div class="note" style="margin-top:12px;">Black Lake (Crno Jezero) 10-min walk. Podgorica (130km) &amp; Tivat (170km) airports.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">Investment (€m)</div>
+          <div class="tiles" style="grid-template-columns:1fr 1fr;">
+            <div class="tile"><div class="tk">Profile</div><div class="tv"><small>Development</small></div></div>
+            <div class="tile"><div class="tk">Tenure</div><div class="tv" style="color:var(--positive);"><small>Freehold</small></div></div>
+            <div class="tile"><div class="tk">Opening</div><div class="tv">2029</div></div>
+            <div class="tile"><div class="tk">Exit / Hold</div><div class="tv">2036 <small>7y</small></div></div>
+          </div>
+          <div class="panel-h" style="margin:18px 0 12px;">Total Project Cost — DUR Construction (€m)</div>
+          <div class="spec" style="flex:1;">
+            <div class="row"><span class="k">Incurred to date (Y0)</span><span class="v">3.8</span></div>
+            <div class="row"><span class="k">Hard costs</span><span class="v">29.3</span></div>
+            <div class="row"><span class="k">FF&amp;E</span><span class="v">14.4</span></div>
+            <div class="row"><span class="k">Soft &amp; contingency</span><span class="v">2.0</span></div>
+            <div class="row"><span class="k">Pre-opening</span><span class="v">3.0</span></div>
+            <div class="row"><span class="k" style="font-weight:700;color:var(--ink);">Total project cost</span><span class="v">52.5</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">Branded Villa Sales (€m gross)</div>
+          <div id="dur-sales" style="height:170px;"></div>
+          <div style="display:flex; align-items:center; gap:16px; margin-top:8px;">
+            <div id="dur-donut"></div>
+            <div class="note" style="flex:1; color:var(--fg2); font-size:13px; line-height:1.5;">€35m gross over 2027–29, front-loaded (65% in Q1’27). 50% of villas already shell-complete. Offsets <b style="color:var(--ink);">51%</b> of total project cost.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- project cost phasing band -->
+      <div class="panel" style="margin-top:18px; flex:0 0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <div class="panel-h" style="margin:0;">Project Cost Phasing — Total Project Cost by Year (€m) · per DUR Construction</div>
+          <div style="font-size:14px; color:var(--fg2);">Total project cost <b style="color:var(--ink); font-variant-numeric:tabular-nums;">€52.5m</b></div>
+        </div>
+        <div style="display:flex; gap:32px; align-items:center; margin-top:6px; flex:1;">
+          <div id="dur-phase" style="flex:1; height:165px;"></div>
+          <div style="flex:0 0 290px;">
+            <div class="legend" style="margin:0 0 12px;">
+              <span><i style="background:#8B7D6B; width:13px; height:13px;"></i>Incurred to date</span>
+              <span><i style="background:#2D5C8A; width:13px; height:13px;"></i>Forward development spend</span>
+            </div>
+            <div class="note" style="font-size:13.5px; line-height:1.55;">Build-out concentrated in <b style="color:var(--ink);">2027–28</b> (€20.6m + €22.4m), with €3.0m pre-opening in 2029. €35m of villa proceeds fund construction as built — the portfolio's lowest capital at risk.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 · DUR OPERATIONS & RETURNS ============ -->
+  <section data-label="Durmitor — Operations">
+    <div class="frame">
+      <div class="eyebrow">Project 03 <span class="sep">|</span> Janu Durmitor <span class="sep">|</span> Operations &amp; Returns</div>
+      <h2 class="stitle">Janu Durmitor — Operating Forecast &amp; Returns</h2>
+      <p class="setup">Conservative occupancy assumptions (42% hotel / 26% villa at stabilisation) still deliver a 39.3% GOP margin and a 25.5% NOI margin — the freehold basis drives a 10.5% yield on cost.</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1.25fr 1fr; margin-top:20px;">
+        <div class="panel" style="padding-top:18px;">
+          <div class="panel-h">Revenue · GOP · NOI Trajectory (€m)</div>
+          <div id="dur-line" style="flex:1; min-height:0;"></div>
+          <div class="legend">
+            <span><i style="background:#0A1628;"></i>Total revenue</span>
+            <span><i style="background:#C9A84C;"></i>GOP</span>
+            <span><i style="background:#2D5C8A;"></i>NOI</span>
+          </div>
+        </div>
+        <div class="panel cream">
+          <div class="panel-h">Operating KPIs</div>
+          <table class="ramp">
+            <thead><tr><th>Metric</th><th>Open ’29</th><th class="hl">Stab. ’31</th><th>Exit ’36</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="4">Hotel (55 keys)</td></tr>
+              <tr><td>ADR (€)</td><td>520</td><td class="hl">612</td><td>691</td></tr>
+              <tr><td>Occupancy</td><td>33%</td><td class="hl">42%</td><td>46%</td></tr>
+              <tr><td>RevPAR (€)</td><td>172</td><td class="hl">257</td><td>318</td></tr>
+              <tr class="grp"><td colspan="4">Villas (13 keys)</td></tr>
+              <tr><td>ADR (€)</td><td>806</td><td class="hl">949</td><td>1,071</td></tr>
+              <tr><td>RevPAR (€)</td><td>161</td><td class="hl">242</td><td>300</td></tr>
+              <tr class="grp"><td colspan="4">P&amp;L (€m)</td></tr>
+              <tr><td>Revenue</td><td>7.0</td><td class="hl">10.5</td><td>13.0</td></tr>
+              <tr><td>GOP <span style="color:var(--slate);font-size:11px;">(39.3%)</span></td><td>2.8</td><td class="hl">4.1</td><td>5.1</td></tr>
+              <tr><td>NOI</td><td>1.8</td><td class="hl">2.7</td><td>3.3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="returns" style="margin-top:20px;">
+        <div class="ret head"><div class="rk">Returns</div><div class="rv">Exit 2036</div></div>
+        <div class="ret"><div class="rk">Go-forward IRR</div><div class="rv gold">17.2%</div></div>
+        <div class="ret"><div class="rk">Total return IRR</div><div class="rv">13.5%</div></div>
+        <div class="ret"><div class="rk">Equity multiple</div><div class="rv">2.55<span class="x">x</span></div></div>
+        <div class="ret"><div class="rk">Yield on cost</div><div class="rv gold">10.5%</div></div>
+        <div class="ret"><div class="rk">NPV @ WACC</div><div class="rv">€9.4m</div></div>
+      </div>
+      <div class="note" style="margin-top:10px;">Freehold ownership supports an 8.0% terminal cap rate (vs. 9.5% leasehold elsewhere). The most internally-consistent return profile of the three assets; lowest absolute capital at risk.</div>
+    </div>
+  </section>
+
+  <!-- ============ 9 · RETURNS COMPARISON & DD ============ -->
+  <section data-label="Returns & DD">
+    <div class="frame">
+      <div class="eyebrow">Returns Comparison &amp; Diligence</div>
+      <h2 class="stitle">Return Metrics &amp; Key Diligence Items</h2>
+      <p class="setup">The three assets span an income-anchored reopening, a sales-geared mixed-use development, and a low-capital freehold resort — diversifying tenure, geography and cash-flow timing across the portfolio.</p>
+      <div class="gold-rule"></div>
+
+      <div class="cols" style="grid-template-columns: 1.4fr 1fr; margin-top:22px;">
+        <!-- comparison table -->
+        <div class="panel">
+          <div class="panel-h">Return &amp; Investment Comparison</div>
+          <table class="ramp">
+            <thead><tr><th>Metric</th><th>Sveti Stefan</th><th>Queen Beach</th><th>Durmitor</th><th class="hl">Portfolio</th></tr></thead>
+            <tbody>
+              <tr><td>Total project cost (€m)</td><td>126.0</td><td>201.9</td><td>52.5</td><td class="hl">380.4</td></tr>
+              <tr><td>Stabilised revenue (€m)</td><td>27.1</td><td>46.5</td><td>10.5</td><td class="hl">84.1</td></tr>
+              <tr><td>Stabilised NOI (€m)</td><td>8.3</td><td>6.8</td><td>2.7</td><td class="hl">17.7</td></tr>
+              <tr><td>GOP margin</td><td>47.8%</td><td>37.9%</td><td>39.3%</td><td class="hl">41.2%</td></tr>
+              <tr><td>Yield on cost</td><td>7.3%</td><td>8.7%</td><td>10.5%</td><td class="hl">8.2%</td></tr>
+              <tr><td>Go-forward IRR</td><td>138.6%</td><td>223.8%</td><td>17.2%</td><td class="hl">—</td></tr>
+              <tr><td>Total-return IRR</td><td>5.0%</td><td>77.3%</td><td>13.5%</td><td class="hl">—</td></tr>
+              <tr><td>Equity multiple</td><td>1.54x</td><td>10.5x</td><td>2.55x</td><td class="hl">—</td></tr>
+              <tr><td>NPV @ WACC (€m)</td><td class="neg" style="color:var(--negative);">(24.5)</td><td>117.2</td><td>9.4</td><td class="hl">102.1</td></tr>
+              <tr><td>Exit cap rate</td><td>9.5%</td><td>9.5%</td><td>8.0%</td><td class="hl">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- DD considerations -->
+        <div class="panel cream">
+          <div class="panel-h">Key Diligence Considerations</div>
+          <div class="spec" style="flex:1;">
+            <div class="row" style="align-items:flex-start;"><span class="k" style="font-weight:700;color:var(--ink);min-width:96px;">Sales pace</span><span class="k" style="text-align:left;flex:1;">QB &amp; DUR returns are geared to branded-residence proceeds (€329m / €35m). Model exceeds v8 business-plan sales (€273m / €14m) — confirm pricing &amp; absorption.</span></div>
+            <div class="row" style="align-items:flex-start;"><span class="k" style="font-weight:700;color:var(--ink);min-width:96px;">SS basis</span><span class="k" style="text-align:left;flex:1;">Total-return IRR &amp; NPV depress under the €109.9m existing-asset basis; underwrite on go-forward economics.</span></div>
+            <div class="row" style="align-items:flex-start;"><span class="k" style="font-weight:700;color:var(--ink);min-width:96px;">Tenure</span><span class="k" style="text-align:left;flex:1;">SS &amp; QB leasehold to 2054; DUR freehold. Confirm lease terms &amp; Government of Montenegro settlement (10% profit share).</span></div>
+            <div class="row" style="align-items:flex-start;"><span class="k" style="font-weight:700;color:var(--ink);min-width:96px;">Financing</span><span class="k" style="text-align:left;flex:1;">Modelled all-equity; €150m facility sizing &amp; security to be mapped across the portfolio.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:18px; border-top:1px solid var(--line-soft); padding-top:12px;">
+        <b style="color:var(--fg-gold);">Basis of preparation:</b> Operating, construction, sales-velocity and return figures sourced from the Adriatic Properties v7.6 financial model; physical product descriptors from the Adriatic Properties Business Plan v8 (Dec 2025). Where the two differ, the financial model governs. EUR; €m unless stated. All figures verified against source workbook.
+      </div>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script src="charts.js"></script>
+<script src="deck-stage.js"></script>
+<script>
+  // ---- inject shared chrome (top rule, corner tick, footer + page numbers) ----
+  (function () {
+    const secs = [...document.querySelectorAll('deck-stage > section')];
+    secs.forEach((s, i) => {
+      if (!s.classList.contains('cover')) {
+        const bar = document.createElement('div'); bar.className = 'topbar'; s.appendChild(bar);
+        const tick = document.createElement('div'); tick.className = 'tick'; tick.innerHTML = '<i></i><i></i>'; s.appendChild(tick);
+        const foot = document.createElement('div'); foot.className = 'foot';
+        foot.innerHTML = '<span>Strictly Private &amp; Confidential&nbsp;&nbsp;|&nbsp;&nbsp;Monterock International Limited</span><span class="pg">' + String(i + 1).padStart(2, '0') + '</span>';
+        s.appendChild(foot);
+      }
+    });
+  })();
+
+  // ---- charts ----
+  function drawCharts() {
+    const M = window.MRCharts; if (!M) return;
+    const C = M.C;
+    // SS
+    if (document.getElementById('ss-line')) {
+      M.lineChart(document.getElementById('ss-line'), {
+        labels: ['2026', '2028', '2030', '2032', '2034', '2036'],
+        h: 300,
+        series: [
+          { name: 'Revenue', color: C.ink, data: [6.6, 22.9, 26.3, 27.9, 29.6, 31.4], area: true, width: 3 },
+          { name: 'GOP', color: C.gold, data: [1.5, 10.9, 12.6, 13.4, 14.2, 15.0] },
+          { name: 'NOI', color: C.steel, data: [-0.2, 7.0, 8.1, 8.6, 9.1, 9.6] },
+        ],
+      });
+      M.donut(document.getElementById('ss-donut'), 4, { color: C.gold, caption: 'new capital', size: 132 });
+      M.colChart(document.getElementById('ss-phase'), [
+        { label: 'To date', value: 121.5, color: C.taupe }, { label: '2026', value: 4.5, color: C.steel },
+      ], { h: 200, barW: 130, valueFmt: v => v.toFixed(1) });
+    }
+    // QB
+    if (document.getElementById('qb-line')) {
+      M.lineChart(document.getElementById('qb-line'), {
+        labels: ['2029', '2030', '2031', '2033', '2035', '2036'],
+        h: 300,
+        series: [
+          { name: 'Revenue', color: C.ink, data: [35.3, 41.3, 46.5, 49.9, 51.9, 52.9], area: true, width: 3 },
+          { name: 'GOP', color: C.gold, data: [13.4, 15.7, 17.6, 18.9, 19.6, 20.0] },
+          { name: 'NOI', color: C.steel, data: [5.1, 6.0, 6.8, 7.3, 7.5, 7.7] },
+        ],
+      });
+      M.colChart(document.getElementById('qb-sales'), [
+        { label: '2026', value: 34.6 }, { label: '2027', value: 80.7 },
+        { label: '2028', value: 148.2 }, { label: '2029', value: 65.9 },
+      ], { h: 170, valueFmt: v => v.toFixed(0), max: 160, });
+      M.donut(document.getElementById('qb-donut'), 62, { color: C.steel, caption: 'cost offset', size: 120 });
+      M.colChart(document.getElementById('qb-phase'), [
+        { label: 'To date', value: 11.5, color: C.taupe }, { label: '2026', value: 36.8, color: C.steel },
+        { label: '2027', value: 76.0, color: C.steel }, { label: '2028', value: 77.6, color: C.steel },
+      ], { h: 165, valueFmt: v => v.toFixed(1), max: 90 });
+    }
+    // DUR
+    if (document.getElementById('dur-line')) {
+      M.lineChart(document.getElementById('dur-line'), {
+        labels: ['2029', '2030', '2031', '2033', '2035', '2036'],
+        h: 300,
+        series: [
+          { name: 'Revenue', color: C.ink, data: [7.0, 8.9, 10.5, 12.3, 12.7, 13.0], area: true, width: 3 },
+          { name: 'GOP', color: C.gold, data: [2.8, 3.5, 4.1, 4.8, 5.0, 5.1] },
+          { name: 'NOI', color: C.steel, data: [1.8, 2.3, 2.7, 3.1, 3.3, 3.3] },
+        ],
+      });
+      M.colChart(document.getElementById('dur-sales'), [
+        { label: '2027', value: 12.3 }, { label: '2028', value: 15.9 }, { label: '2029', value: 7.0 },
+      ], { h: 170, valueFmt: v => v.toFixed(1), max: 18, });
+      M.donut(document.getElementById('dur-donut'), 51, { color: C.taupe, caption: 'cost offset', size: 120 });
+      M.colChart(document.getElementById('dur-phase'), [
+        { label: 'To date', value: 3.8, color: C.taupe }, { label: '2026', value: 2.8, color: C.steel },
+        { label: '2027', value: 20.6, color: C.steel }, { label: '2028', value: 22.4, color: C.steel },
+        { label: '2029', value: 3.0, color: C.steel },
+      ], { h: 165, valueFmt: v => v.toFixed(1), max: 26 });
+    }
+  }
+  // render after fonts/layout settle; re-render on slide change & resize
+  window.addEventListener('load', () => setTimeout(drawCharts, 120));
+  document.addEventListener('slidechange', () => setTimeout(drawCharts, 30));
+  let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(drawCharts, 150); });
+</script>
+</body>
+</html>

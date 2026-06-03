@@ -1,0 +1,205 @@
+/* ============================================================
+   MONTEROCK INTERNATIONAL — Design System
+   colors_and_type.css
+   Core tokens (color, type) + semantic styles.
+   Source of truth: "Monterock HoldCo — Current & Restructuring
+   Plan v2" deck (theme: "Monterock International").
+   ============================================================ */
+
+/* ---- Fonts ------------------------------------------------
+   Real brand faces, now self-hosted from fonts/:
+     Avanti Bold  (AVAB_2.ttf) → display / headings / wordmark
+                                 (bold geometric display sans)
+     Avanti Serif (AVAB.ttf)   → optional editorial serif accent
+     AGFatumC     (.otf)       → body / data / UI text
+                                 (humanist text sans — theme text font)
+   The deck's working runs were actually set in Aptos (a Microsoft
+   system font, not uploaded / not CDN-available); Archivo is kept
+   from Google Fonts as the neutral-grotesque fallback for it.
+   --------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap');
+
+@font-face {
+  font-family: 'Avanti Bold';
+  src: url('fonts/AVAB_2.ttf') format('truetype');
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Avanti Serif';
+  src: url('fonts/AVAB.ttf') format('truetype');
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'AGFatumC';
+  src: url('fonts/AGFatumC_Regular.otf') format('opentype');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'AGFatumC';
+  src: url('fonts/AGFatumC_Bold.otf') format('opentype');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* ---------- BRAND COLOR ---------- */
+  --ink:           #0A1628; /* deep navy — primary ink, dark grounds, wordmark */
+  --ink-2:         #1A2744; /* navy-2 — panels on dark, hairlines on dark */
+  --gold:          #C9A84C; /* primary accent — rules, ticks, key figures */
+  --gold-light:    #D4B96A; /* lighter gold — gradients, hovers, highlights */
+  --steel:         #2D5C8A; /* steel blue — secondary data, links-on-light */
+  --blue-muted:    #4A6B8A; /* muted blue — tertiary labels, captions */
+  --slate:         #6B7D92; /* slate — divider subtitles, meta text */
+  --taupe:         #8B7D6B; /* warm taupe — neutral accents, footnotes */
+
+  /* ---------- NEUTRALS / SURFACES ---------- */
+  --paper:         #FFFFFF; /* content-slide ground */
+  --cream:         #F5F2EE; /* warm ivory — panels, alternating table rows */
+  --cream-2:       #EDE8E1; /* deeper ivory — borders on cream, zebra */
+  --line:          #DED7CC; /* hairline on light surfaces */
+  --line-soft:     #ECE7DF; /* faint hairline */
+
+  /* ---------- FOREGROUND ON LIGHT ---------- */
+  --fg1:           #0A1628; /* primary text */
+  --fg2:           #3A4658; /* secondary text */
+  --fg3:           #6B7D92; /* tertiary / meta text */
+  --fg-gold:       #9A7F2E; /* gold text that stays legible on cream/white */
+
+  /* ---------- FOREGROUND ON DARK ---------- */
+  --on-dark-1:     #FFFFFF;
+  --on-dark-2:     #C7CFDC; /* secondary on navy */
+  --on-dark-3:     #8A97AC; /* tertiary on navy */
+
+  /* ---------- SEMANTIC ---------- */
+  --link:          #2D5C8A;
+  --positive:      #2F6F4F; /* "in scope / completed" */
+  --warning:       #9A7F2E; /* "pending / conditional" */
+  --negative:      #8A3B3B; /* "out of scope / risk" */
+
+  /* ---------- TYPE FAMILIES ---------- */
+  --font-sans:     'AGFatumC', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-display:  'Avanti Bold', 'Archivo', 'Helvetica Neue', sans-serif; /* headings, titles, big figures */
+  --font-wordmark: 'Avanti Bold', 'Archivo', sans-serif;
+  --font-serif:    'Avanti Serif', Georgia, 'Times New Roman', serif; /* optional editorial accent */
+  --font-mono:     'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* ---------- TYPE SCALE (px, for ~1920-wide / general UI) ---------- */
+  --t-wordmark:    48px;
+  --t-display:     64px;
+  --t-h1:          40px;
+  --t-h2:          28px;
+  --t-h3:          20px;
+  --t-title:       15px;  /* slide title (eyebrow caps) */
+  --t-body:        15px;
+  --t-small:       13px;
+  --t-micro:       11px;  /* data tables, footers */
+  --t-eyebrow:     12px;  /* letter-spaced labels */
+
+  /* ---------- SPACING (8px base) ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+
+  /* ---------- RADII ---------- */
+  --r-none: 0px;    /* the system is predominantly square */
+  --r-sm:   2px;
+  --r-md:   4px;
+  --r-lg:   8px;
+  --r-pill: 999px;
+
+  /* ---------- BORDERS ---------- */
+  --bd-hair: 1px solid var(--line);
+  --bd-rule: 1px solid var(--gold);
+  --bd-rule-thick: 3px solid var(--gold);
+
+  /* ---------- SHADOWS (restrained / institutional) ---------- */
+  --sh-1: 0 1px 2px rgba(10,22,40,.06);
+  --sh-2: 0 4px 14px rgba(10,22,40,.08);
+  --sh-3: 0 14px 40px rgba(10,22,40,.14);
+
+  /* ---------- MOTION ---------- */
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --dur:  .28s;
+}
+
+/* ============================================================
+   SEMANTIC TYPE
+   ============================================================ */
+.mr-wordmark {
+  font-family: var(--font-wordmark);
+  font-weight: 700;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1;
+}
+.mr-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-display);
+  line-height: 1.02;
+  letter-spacing: -.01em;
+  color: var(--fg1);
+}
+h1, .mr-h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-h1);
+  line-height: 1.08;
+  letter-spacing: -.005em;
+  color: var(--fg1);
+}
+h2, .mr-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-h2);
+  line-height: 1.15;
+  color: var(--fg1);
+}
+h3, .mr-h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--t-h3);
+  line-height: 1.25;
+  color: var(--fg1);
+}
+/* Slide title block: gold eyebrow + setup */
+.mr-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--t-eyebrow);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--fg-gold);
+}
+p, .mr-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--fg2);
+}
+.mr-small   { font-size: var(--t-small);  line-height: 1.45; }
+.mr-micro   { font-size: var(--t-micro);  line-height: 1.4;  }
+.mr-meta {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--t-micro);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--fg3);
+}
+.mr-figure { /* big numerals, e.g. project counts, percentages */
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+.mr-serif { font-family: var(--font-serif); font-weight: 600; }
+code, .mr-mono {
+  font-family: var(--font-mono);
+  font-size: .92em;
+  font-variant-numeric: tabular-nums;
+}
+
+a, .mr-link { color: var(--link); text-decoration: none; }
+a:hover, .mr-link:hover { text-decoration: underline; text-underline-offset: 2px; }
